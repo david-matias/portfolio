@@ -1,0 +1,72 @@
+---
+lang: en
+slugId: brazil-trade-intelligence
+code: "01"
+priorityOrder: 1
+title: Brazil Trade Intelligence
+status: in-progress
+domain: International Trade & Industrial Competitiveness
+summary: Commercial intelligence platform and PostgreSQL Data Warehouse built to analyze Brazilian exports, imports, Ceará state trade balance, market concentration (HHI), and weighted unit value dynamics.
+dataSourceName: Comex Stat — MDIC (Raw Microdata)
+dataSourceUrl: https://www.gov.br/mdic/pt-br/assuntos/comercio-exterior/estatisticas/base-de-dados-bruta
+repoUrl: https://github.com/david-matias/brazil-trade-intelligence
+stack:
+  - PostgreSQL
+  - Advanced SQL
+  - Dimensional Modeling
+  - Python
+  - Docker Compose
+  - dbt Core
+  - Power BI
+businessQuestions:
+  - Which industrial sectors exhibit the largest import volumes and structural momentum?
+  - Which product groups show the strongest sustained export growth?
+  - How has Ceará's monthly and year-to-date trade balance evolved?
+  - How concentrated are export destination markets per product category (Herfindahl-Hirschman Index)?
+  - How do weighted unit values (US$ FOB / net kg) shift across periods and markets?
+deliverables:
+  - Reproducible Python and Docker ingestion pipeline for MDIC raw trade files and classification tables.
+  - PostgreSQL Star Schema Data Warehouse with strict staging-to-mart total reconciliation.
+  - Hand-authored catalog of 30 analytical SQL queries (CTEs, Window Functions, HHI, rolling 12-month metrics).
+  - Query performance study comparing EXPLAIN (ANALYZE, BUFFERS) plans before and after indexing and Materialized Views.
+  - Executive Power BI dashboard focused on sector competitiveness, Ceará/Northeast trade, and global markets.
+dashboardKpis:
+  - Trade Balance & YTD Net Flow (US$ FOB)
+  - Ceará Monthly Export Momentum (YoY & 12M Rolling Avg)
+  - Destination Market Concentration (HHI Index)
+  - Weighted Unit Value by NCM Classification
+methodologicalCaveat: Aggregated unit value (US$ FOB divided by net kilograms) does not directly equal market price; product mix shifts within an NCM code, quality tiers, and statistical unit heterogeneity affect the ratio. Likewise, assessing true import dependency requires pairing customs flows with domestic industrial production or apparent consumption figures.
+scores:
+  sql: 5
+  dw: 5
+  etl: 4
+  cloud: 2
+  bi: 5
+  ml: 2
+---
+
+## Business Context & Problem Statement
+
+Strategic industrial sourcing, international pricing, and export expansion decisions depend on reliable trade intelligence. While Brazil's **Ministry of Development, Industry, Trade and Services (MDIC — Comex Stat)** publishes millions of raw customs records, the raw files rely on denormalized numeric codes (`CO_NCM`, `CO_PAIS`, `SG_UF_NCM`, `CO_VIA`, `CO_UNID`) that demand rigorous type enforcement, referential integrity checks, and grain definition prior to executive reporting.
+
+This project builds an end-to-end **PostgreSQL Data Warehouse** — from reproducible Python ingestion to a dimensional Star Schema powering **Power BI** — while serving as an intensive showcase for **hand-crafted analytical SQL and database performance tuning**.
+
+## Reference Architecture (MVP → dbt Evolution)
+
+Data flows across isolated PostgreSQL schemas running in Docker Compose:
+
+1. **Bronze Layer (`raw` / `staging`):** Traceable ingestion of official export/import CSVs and MDIC domain lookup tables with batch metadata, row-count verification, and delimiter/encoding handling.
+2. **Silver Layer (`cleaned`):** Data type casting, orphan-key validation across classification hierarchies (NCM, HS, SITC, Countries, Brazilian States, Transport Modes), and explicit zero-weight handling.
+3. **Gold Layer (`dw` — Star Schema):** Fact and dimension tables engineered to prevent join fan-out and serve Power BI analytical workloads efficiently.
+
+## SQL Engineering & Query Tuning Track
+
+At the core of this repository is a progressive catalog of **30 hand-written business SQL queries** spanning 8 technical tiers in PostgreSQL:
+
+| Tier | Technical Scope | Trade Domain Application |
+| :--- | :--- | :--- |
+| **Levels 1–3** | Aggregations, `CASE WHEN`, CTEs & reconciliation | Annual trade balance accounting and strict financial reconciliation between `staging` and `dw`. |
+| **Levels 4–5** | `LAG`, `RANK`, `ROW_NUMBER`, rolling windows & `PARTITION BY` | Ceará monthly export dynamics, YTD totals, 12-month moving averages, and HHI market concentration index. |
+| **Levels 6–8** | Views, `MATERIALIZED VIEW`, B-Tree/Composite Indexes & `EXPLAIN ANALYZE` | Buffer read diagnostics, date/state filter sargability, and documented latency improvements. |
+
+> **Current Project Status:** Active MVP development (initial 3-year window for rapid iteration prior to full historical backfill). Execution plan benchmarks (`EXPLAIN ANALYZE`) and the recorded Power BI walkthrough will be published on this page upon Gold layer validation.

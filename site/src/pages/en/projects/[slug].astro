@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import CaseStudyView from '../../../components/CaseStudyView.astro';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('projects', (e) => e.data.lang === 'en');
+  return entries.map((entry) => ({
+    params: { slug: entry.data.slugId },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+---
+
+<CaseStudyView entry={entry} lang="en" />

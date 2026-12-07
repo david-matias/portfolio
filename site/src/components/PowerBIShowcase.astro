@@ -1,0 +1,326 @@
+---
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  projectTitle: string;
+  previewVideo?: string;
+  walkthroughEmbedUrl?: string;
+  pbixReleaseUrl?: string;
+  dashboardKpis?: string[];
+}
+
+const {
+  lang,
+  projectTitle,
+  previewVideo,
+  walkthroughEmbedUrl,
+  pbixReleaseUrl,
+  dashboardKpis = [],
+} = Astro.props;
+
+const t = useTranslations(lang);
+const hasVideo = Boolean(previewVideo || walkthroughEmbedUrl);
+---
+
+<section class="pbi-wrapper" aria-label={t('case.powerbi.title')}>
+  <div class="pbi-topbar">
+    <div class="window-dots">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="window-title mono">Power BI Desktop — {projectTitle}.pbix</span>
+    </div>
+
+    <div class="pbi-actions">
+      {
+        previewVideo && walkthroughEmbedUrl && (
+          <div class="mode-tabs" data-pbi-tabs>
+            <button type="button" class="tab-btn active" data-tab="preview">
+              {t('case.powerbi.preview')}
+            </button>
+            <button type="button" class="tab-btn" data-tab="walkthrough">
+              {t('case.powerbi.walkthrough')}
+            </button>
+          </div>
+        )
+      }
+      {
+        pbixReleaseUrl && (
+          <a href={pbixReleaseUrl} target="_blank" rel="noopener noreferrer" class="pbix-link mono">
+            ⬇ {t('case.pbix')}
+          </a>
+        )
+      }
+    </div>
+  </div>
+
+  <div class="pbi-stage">
+    {
+      hasVideo ? (
+        <>
+          {previewVideo && (
+            <div class="video-pane active" data-pane="preview">
+              <video
+                src={previewVideo}
+                autoplay
+                loop
+                muted
+                playsinline
+                controls
+                class="pbi-video"
+              />
+            </div>
+          )}
+
+          {walkthroughEmbedUrl && (
+            <div class:list={['video-pane', { active: !previewVideo }]} data-pane="walkthrough">
+              <iframe
+                src={walkthroughEmbedUrl}
+                title={`Power BI Walkthrough - ${projectTitle}`}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                class="pbi-iframe"
+              />
+            </div>
+          )}
+        </>
+      ) : (
+        <div class="pbi-wireframe">
+          <div class="wireframe-kpis">
+            {dashboardKpis.slice(0, 4).map((kpi, idx) => (
+              <div class="kpi-skeleton">
+                <span class="kpi-index mono">KPI 0{idx + 1}</span>
+                <strong>{kpi}</strong>
+                <div class="sparkline-bar">
+                  <span style={`width: ${62 + idx * 10}%`} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div class="wireframe-notice">
+            <div class="play-badge">▶ Power BI Video Walkthrough</div>
+            <h3>{t('case.powerbi.placeholder.title')}</h3>
+            <p>{t('case.powerbi.placeholder.desc')}</p>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>
+
+<script is:inline>
+  document.querySelectorAll('[data-pbi-tabs]').forEach((tabGroup) => {
+    const wrapper = tabGroup.closest('.pbi-wrapper');
+    if (!wrapper) return;
+    tabGroup.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        tabGroup.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        wrapper.querySelectorAll('.video-pane').forEach((pane) => {
+          pane.classList.toggle('active', pane.getAttribute('data-pane') === target);
+        });
+      });
+    });
+  });
+</script>
+
+<style>
+  .pbi-wrapper {
+    border: 1px solid var(--border-strong);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-card);
+    margin: 2rem 0;
+  }
+
+  .pbi-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.15rem;
+    background: var(--bg-elevated);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .window-dots {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+  .dot.red {
+    background: #ef4444;
+  }
+  .dot.yellow {
+    background: #f59e0b;
+  }
+  .dot.green {
+    background: #10b981;
+  }
+
+  .window-title {
+    margin-left: 0.5rem;
+    font-size: 0.77rem;
+    color: var(--text-secondary);
+  }
+
+  .pbi-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--bg-surface);
+    padding: 0.18rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+  }
+
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--accent);
+    color: #ffffff;
+  }
+
+  .pbix-link {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--amber);
+    background: var(--amber-soft);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    padding: 0.28rem 0.65rem;
+    border-radius: 6px;
+  }
+
+  .pbi-stage {
+    position: relative;
+    width: 100%;
+    background: var(--bg-secondary);
+  }
+
+  .video-pane {
+    display: none;
+  }
+
+  .video-pane.active {
+    display: block;
+  }
+
+  .pbi-video,
+  .pbi-iframe {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+  }
+
+  .pbi-wireframe {
+    padding: 2rem 1.75rem;
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.75rem;
+    background:
+      radial-gradient(circle at top right, var(--amber-soft), transparent 48%),
+      radial-gradient(circle at bottom left, var(--accent-soft), transparent 50%);
+  }
+
+  .wireframe-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .kpi-skeleton {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+  }
+
+  .kpi-index {
+    display: block;
+    font-size: 0.68rem;
+    color: var(--amber);
+    margin-bottom: 0.2rem;
+  }
+
+  .kpi-skeleton strong {
+    display: block;
+    font-size: 0.84rem;
+    line-height: 1.35;
+    margin-bottom: 0.6rem;
+  }
+
+  .sparkline-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: var(--bg-elevated);
+    overflow: hidden;
+  }
+
+  .sparkline-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--accent));
+    border-radius: 999px;
+  }
+
+  .wireframe-notice {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+    background: var(--bg-surface);
+    border: 1px dashed var(--border-strong);
+    border-radius: 12px;
+    padding: 1.35rem 1.5rem;
+  }
+
+  .play-badge {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--amber);
+    background: var(--amber-soft);
+    padding: 0.24rem 0.7rem;
+    border-radius: 999px;
+    margin-bottom: 0.6rem;
+  }
+
+  .wireframe-notice h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.05rem;
+  }
+
+  .wireframe-notice p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+  }
+</style>

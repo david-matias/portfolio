@@ -1,0 +1,57 @@
+---
+lang: en
+slugId: wind-energy-analytics
+code: "02"
+priorityOrder: 2
+title: Wind Energy Analytics
+status: planned
+domain: Renewable Energy & Brazilian Wind Power Sector
+summary: Multi-source integration (ANEEL, ONS, and INMET) tracking installed capacity expansion, regional wind generation, and meteorological drivers, paired with a benchmarked forecasting experiment.
+dataSourceName: ANEEL (SIGA) + ONS + INMET
+dataSourceUrl: https://dados.ons.org.br/
+repoUrl: https://github.com/david-matias/wind-energy-analytics
+stack:
+  - Python
+  - SQL
+  - Time Series
+  - Lakehouse Architecture
+  - Microsoft Fabric
+  - Machine Learning
+  - Power BI
+businessQuestions:
+  - Which Brazilian states lead installed wind capacity and upcoming utility-scale project pipelines?
+  - How have capacity factors and wind expansion evolved across the Northeast and Ceará?
+  - How strongly do public meteorological station readings (INMET) correlate with verified grid generation (ONS)?
+  - Can a machine learning forecasting model consistently outperform a seasonal naive baseline?
+deliverables:
+  - Multi-source ETL reconciling mismatched spatial and temporal grains across ANEEL, ONS, and INMET datasets.
+  - Time-series analytical layer handling sensor gaps, schema drift, and timestamp standardization.
+  - Geographic and temporal Power BI dashboard analyzing wind farms, grid subsystems, and seasonal regimes.
+  - Time-series forecasting experiment with walk-forward validation, explicit baseline comparison, and MAE/MAPE diagnostics.
+dashboardKpis:
+  - Installed Capacity & Expansion Pipeline by State (MW)
+  - Verified Generation vs. Capacity Factor (ONS)
+  - Wind Speed (INMET) × Power Output Correlation
+  - Forecast Accuracy vs. Seasonal Naive Baseline
+methodologicalCaveat: Open datasets reflect grid generation, regulatory capacity grants, and ground-level synoptic weather stations (rather than hub-height nacelle anemometers or internal blade manufacturing processes). Spatial distance between wind clusters and public weather stations must be explicitly bounded and documented.
+scores:
+  sql: 4
+  dw: 4
+  etl: 5
+  cloud: 5
+  bi: 5
+  ml: 5
+---
+
+## Domain Context & Strategic Relevance
+
+Brazil's wind power industry — heavily anchored in the Northeast region and Ceará's industrial supply chain — relies on seasonal wind regimes, transmission bottlenecks, and centralized dispatch by the **National System Operator (ONS)**. Building a cohesive analytical view requires bridging three heterogeneous public sources:
+
+- **ANEEL (SIGA):** Geospatial registry of operating, under-construction, and permitted generation plants.
+- **ONS Open Data:** Historical hourly/daily verified power output and capacity factors.
+- **INMET:** Automated weather station historical series (wind speed, gust, pressure, temperature).
+
+## Core Engineering Challenges
+
+1. **Spatio-Temporal Alignment:** Matching evolving regulatory capacity registries (ANEEL) with operational time series (ONS) and weather telemetry containing missing intervals (INMET).
+2. **Leakage-Free Forecasting:** Standard random train/test splits invalidate time-series evaluations. Modeling will enforce chronological walk-forward validation benchmarked against a transparent seasonal naive baseline.

@@ -1,0 +1,57 @@
+---
+lang: pt-br
+slugId: wind-energy-analytics
+code: "02"
+priorityOrder: 2
+title: Wind Energy Analytics
+status: planned
+domain: Transição Energética & Setor Eólico Brasileiro
+summary: Integração multi-fonte (ANEEL, ONS e INMET) para monitorar a expansão da capacidade instalada, geração eólica regional e relação com variáveis meteorológicas, incluindo experimento preditivo com baseline.
+dataSourceName: ANEEL (SIGA) + ONS + INMET
+dataSourceUrl: https://dados.ons.org.br/
+repoUrl: https://github.com/david-matias/wind-energy-analytics
+stack:
+  - Python
+  - SQL
+  - Séries Temporais
+  - Arquitetura Lakehouse
+  - Microsoft Fabric
+  - Machine Learning
+  - Power BI
+businessQuestions:
+  - Quais estados brasileiros lideram a capacidade instalada e o pipeline de novos parques eólicos?
+  - Como evoluiu historicamente o fator de capacidade e a expansão eólica no Nordeste e no Ceará?
+  - Qual a relação observada entre regime de ventos/variáveis meteorológicas (INMET) e geração efetiva (ONS)?
+  - É possível prever a geração agregada de curto/médio prazo superando um baseline sazonal simples?
+deliverables:
+  - Pipeline de integração compatibilizando granularidades espaciais e temporais distintas entre ANEEL, ONS e estações INMET.
+  - Camada analítica de séries temporais com tratamento de falhas de medição e fusos horários.
+  - Dashboard geográfico e temporal no Power BI destacando parques, subsistemas e sazonalidade dos ventos.
+  - Experimento de previsão de geração com validação temporal estrita (backtesting), baseline explícito e análise de erro (MAE / MAPE).
+dashboardKpis:
+  - Capacidade Instalada & Expansão por UF (MW)
+  - Geração Verificada vs. Fator de Capacidade (ONS)
+  - Correlação Velocidade do Vento (INMET) × Geração
+  - Erro de Previsão do Modelo vs. Baseline Sazonal
+methodologicalCaveat: Os dados públicos refletem despacho elétrico, capacidade outorgada e estações meteorológicas sinóticas distantes dos cubos das turbinas (altura de medição diferente), não representando telemetria SCADA interna nem processos industriais de fabricação de pás eólicas. A compatibilidade geográfica entre usinas e estações meteorológicas deve ser explicitamente validada.
+scores:
+  sql: 4
+  dw: 4
+  etl: 5
+  cloud: 5
+  bi: 5
+  ml: 5
+---
+
+## Contexto Setorial e Estratégico
+
+O setor eólico brasileiro — com forte protagonismo do Nordeste e da cadeia industrial instalada no Ceará — opera sob intensa dependência de regimes climáticos sazonais, expansão de transmissão e despacho coordenado pelo **ONS**. Consolidar uma visão unificada do setor exige cruzar três ecossistemas públicos heterogêneos:
+
+- **ANEEL (SIGA):** cadastro cadastral e georreferenciado de empreendimentos em operação, construção e outorgados.
+- **ONS (Dados Abertos):** séries históricas horárias/diárias de geração verificada e fator de capacidade por subsistema/estado.
+- **INMET:** séries históricas de estações meteorológicas automáticas (vento, pressão, temperatura, precipitação).
+
+## Desafios de Engenharia e Modelagem
+
+1. **Harmonização Espaço-Temporal:** Compatibilizar o cadastro estático/evolutivo de outorgas (ANEEL) com séries operacionais (ONS) e medições climáticas sujeitas a lacunas de sensores (INMET).
+2. **Validação Preditiva Honesta:** Em séries temporais energéticas, *splits* aleatórios causam vazamento de dados (*data leakage*). O experimento preditivo adotará janela temporal deslizante (*time-series split*) comparada obrigatoriamente contra um *seasonal naive baseline*.

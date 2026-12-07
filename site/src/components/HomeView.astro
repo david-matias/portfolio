@@ -1,0 +1,591 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from './ProjectCard.astro';
+import { backlogProjects } from '../data/roadmap';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+const priorityProjects = (
+  await getCollection('projects', (entry) => entry.data.lang === lang)
+).sort((a, b) => a.data.priorityOrder - b.data.priorityOrder);
+
+const pageTitle =
+  lang === 'pt-br'
+    ? 'José David Matias Sousa — Portfólio de Dados, SQL & Analytics Engineering'
+    : 'José David Matias Sousa — Data, SQL & Analytics Engineering Portfolio';
+---
+
+<BaseLayout title={pageTitle} lang={lang}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <span class="eyebrow">{t('hero.eyebrow')}</span>
+        <h1 class="hero-title">{t('hero.title')}</h1>
+        <p class="hero-subtitle">{t('hero.subtitle')}</p>
+
+        <div class="hero-ctas">
+          <a href="#projects" class="btn btn-primary">
+            {t('hero.cta.primary')} ↓
+          </a>
+          <a
+            href="https://github.com/david-matias"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            {t('hero.cta.secondary')} ↗
+          </a>
+          <a
+            href="https://www.linkedin.com/in/jdavidmatias"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-secondary"
+          >
+            LinkedIn ↗
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="metric-box">
+            <span class="metric-label mono">{t('hero.metric1.label')}</span>
+            <strong>{t('hero.metric1.value')}</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label mono">{t('hero.metric2.label')}</span>
+            <strong>{t('hero.metric2.value')}</strong>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label mono">{t('hero.metric3.label')}</span>
+            <strong>{t('hero.metric3.value')}</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reference Architecture Blueprint Card -->
+      <aside class="arch-panel card" aria-label="Reference Data Architecture">
+        <div class="arch-header mono">
+          <span class="status-dot"></span>
+          <span>REFERENCE_ARCHITECTURE :: END-TO-END</span>
+        </div>
+
+        <div class="arch-flow">
+          <div class="arch-step">
+            <span class="step-tag mono">01. SOURCES</span>
+            <strong>MDIC • ANEEL • ONS • INMET • Compras.gov</strong>
+            <small>Public REST APIs, CSV, Parquet &amp; Microdata</small>
+          </div>
+          <div class="arch-arrow mono">↓ Python • Apache Airflow • Docker</div>
+          <div class="arch-step">
+            <span class="step-tag mono">02. BRONZE &amp; SILVER</span>
+            <strong>Raw Traceability &amp; Data Quality</strong>
+            <small>Idempotent loads, typing, deduplication &amp; dbt tests</small>
+          </div>
+          <div class="arch-arrow mono">↓ Dimensional Modeling • EXPLAIN ANALYZE</div>
+          <div class="arch-step highlight">
+            <span class="step-tag mono">03. GOLD (STAR SCHEMA DW)</span>
+            <strong>PostgreSQL Data Warehouse &amp; Marts</strong>
+            <small>Fact/Dimension grain control, indexes &amp; Materialized Views</small>
+          </div>
+          <div class="arch-arrow mono">↓ Analytical Consumption</div>
+          <div class="arch-outputs">
+            <div class="output-chip">
+              <span class="mono">BI</span>
+              <strong>Power BI</strong>
+            </div>
+            <div class="output-chip">
+              <span class="mono">ML</span>
+              <strong>Forecasting</strong>
+            </div>
+            <div class="output-chip">
+              <span class="mono">API</span>
+              <strong>FastAPI</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PRIORITY PROJECTS -->
+  <section id="projects" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{t('projects.eyebrow')}</span>
+        <h2 class="section-title">{t('projects.title')}</h2>
+        <p class="section-subtitle">{t('projects.subtitle')}</p>
+      </div>
+
+      <div class="projects-grid">
+        {
+          priorityProjects.map((proj) => (
+            <ProjectCard
+              lang={lang}
+              slug={proj.data.slugId}
+              code={proj.data.code}
+              title={proj.data.title}
+              status={proj.data.status}
+              domain={proj.data.domain}
+              summary={proj.data.summary}
+              dataSourceName={proj.data.dataSourceName}
+              stack={proj.data.stack}
+              repoUrl={proj.data.repoUrl}
+              scores={proj.data.scores}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIALIZATION PILLARS -->
+  <section id="pillars" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{t('pillars.eyebrow')}</span>
+        <h2 class="section-title">{t('pillars.title')}</h2>
+        <p class="section-subtitle">{t('pillars.subtitle')}</p>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="card pillar-card">
+          <div class="pillar-num mono">01 // SQL &amp; DW</div>
+          <h3>{t('pillar1.title')}</h3>
+          <p>{t('pillar1.desc')}</p>
+          <div class="tag-row">
+            <span class="tag">PostgreSQL</span>
+            <span class="tag">Star Schema</span>
+            <span class="tag">Window Functions</span>
+            <span class="tag">EXPLAIN ANALYZE</span>
+            <span class="tag">dbt Core</span>
+          </div>
+        </div>
+
+        <div class="card pillar-card">
+          <div class="pillar-num mono">02 // PIPELINES &amp; INFRA</div>
+          <h3>{t('pillar2.title')}</h3>
+          <p>{t('pillar2.desc')}</p>
+          <div class="tag-row">
+            <span class="tag">Python</span>
+            <span class="tag">Apache Airflow</span>
+            <span class="tag">Docker Compose</span>
+            <span class="tag">GitHub Actions</span>
+            <span class="tag">Pytest &amp; SQLFluff</span>
+          </div>
+        </div>
+
+        <div class="card pillar-card">
+          <div class="pillar-num mono">03 // BI &amp; PREDICTIVE</div>
+          <h3>{t('pillar3.title')}</h3>
+          <p>{t('pillar3.desc')}</p>
+          <div class="tag-row">
+            <span class="tag">Power BI</span>
+            <span class="tag">Time Series</span>
+            <span class="tag">Econometrics</span>
+            <span class="tag">XGBoost</span>
+            <span class="tag">FastAPI</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPACT BACKLOG ROADMAP -->
+  <section id="roadmap" class="section">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{t('roadmap.eyebrow')}</span>
+        <h2 class="section-title">{t('roadmap.title')}</h2>
+        <p class="section-subtitle">{t('roadmap.subtitle')}</p>
+      </div>
+
+      <div class="roadmap-table-wrap card">
+        <table class="roadmap-table">
+          <thead>
+            <tr>
+              <th>{t('roadmap.col.project')}</th>
+              <th>{t('roadmap.col.domain')}</th>
+              <th>{t('roadmap.col.stack')}</th>
+              <th>{t('roadmap.col.matrix')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              backlogProjects.map((item) => (
+                <tr>
+                  <td>
+                    <div class="rm-proj">
+                      <span class="rm-code mono">#{item.code}</span>
+                      <div>
+                        <strong>{item.title[lang]}</strong>
+                        <span class="rm-repo mono">{item.repo}</span>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="rm-domain">
+                      <span>{item.domain[lang]}</span>
+                      <small class="mono">{item.source}</small>
+                    </div>
+                  </td>
+                  <td>
+                    <div class="tag-row">
+                      {item.focus.map((f) => (
+                        <span class="tag">{f}</span>
+                      ))}
+                    </div>
+                  </td>
+                  <td>
+                    <div class="rm-scores mono">
+                      <span>SQL:{item.scores.sql}</span>
+                      <span>DW:{item.scores.dw}</span>
+                      <span>ETL:{item.scores.etl}</span>
+                      <span>BI:{item.scores.bi}</span>
+                      <span>ML:{item.scores.ml}</span>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENGINEERING RIGOR -->
+  <section id="rigor" class="section section-alt">
+    <div class="container">
+      <div class="section-header">
+        <span class="eyebrow">{t('rigor.eyebrow')}</span>
+        <h2 class="section-title">{t('rigor.title')}</h2>
+      </div>
+
+      <div class="pillars-grid">
+        <div class="card rigor-card">
+          <span class="rigor-icon mono">[SQL]</span>
+          <h3>{t('rigor.item1.title')}</h3>
+          <p>{t('rigor.item1.desc')}</p>
+        </div>
+        <div class="card rigor-card">
+          <span class="rigor-icon mono">[QA]</span>
+          <h3>{t('rigor.item2.title')}</h3>
+          <p>{t('rigor.item2.desc')}</p>
+        </div>
+        <div class="card rigor-card">
+          <span class="rigor-icon mono">[OPS]</span>
+          <h3>{t('rigor.item3.title')}</h3>
+          <p>{t('rigor.item3.desc')}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 4.5rem 0 3.5rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 2.5rem;
+    align-items: center;
+  }
+
+  .hero-title {
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.13;
+    margin: 0 0 1.15rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+    margin: 0 0 1.75rem;
+    max-width: 640px;
+  }
+
+  .hero-ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 2.1rem;
+  }
+
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.85rem;
+  }
+
+  .metric-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+  }
+
+  .metric-label {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .metric-box strong {
+    font-size: 0.92rem;
+    color: var(--text-primary);
+  }
+
+  /* Reference Architecture Panel */
+  .arch-panel {
+    background: var(--bg-surface);
+    padding: 1.35rem;
+  }
+
+  .arch-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    padding-bottom: 0.85rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .arch-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .arch-step {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 0.75rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .arch-step.highlight {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+  }
+
+  .step-tag {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .arch-step strong {
+    font-size: 0.88rem;
+  }
+
+  .arch-step small {
+    font-size: 0.77rem;
+    color: var(--text-secondary);
+  }
+
+  .arch-arrow {
+    font-size: 0.72rem;
+    color: var(--cyan);
+    padding-left: 0.6rem;
+  }
+
+  .arch-outputs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.55rem;
+  }
+
+  .output-chip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    padding: 0.55rem 0.65rem;
+    text-align: center;
+  }
+
+  .output-chip span {
+    display: block;
+    font-size: 0.66rem;
+    color: var(--cyan);
+  }
+
+  .output-chip strong {
+    font-size: 0.8rem;
+  }
+
+  /* Grids */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .section-alt {
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .pillars-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.4rem;
+  }
+
+  .pillar-num {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  .pillar-card h3,
+  .rigor-card h3 {
+    margin: 0 0 0.6rem;
+    font-size: 1.18rem;
+  }
+
+  .pillar-card p,
+  .rigor-card p {
+    margin: 0 0 1.1rem;
+    color: var(--text-secondary);
+    font-size: 0.93rem;
+  }
+
+  .tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  /* Roadmap Table */
+  .roadmap-table-wrap {
+    padding: 0;
+    overflow-x: auto;
+  }
+
+  .roadmap-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .roadmap-table th,
+  .roadmap-table td {
+    text-align: left;
+    padding: 1rem 1.2rem;
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  .roadmap-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    background: var(--bg-elevated);
+  }
+
+  .roadmap-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .rm-proj {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .rm-code {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 0.2rem 0.48rem;
+    border-radius: 6px;
+  }
+
+  .rm-proj strong {
+    display: block;
+    font-size: 0.93rem;
+  }
+
+  .rm-repo {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+  }
+
+  .rm-domain span {
+    display: block;
+    font-weight: 500;
+  }
+
+  .rm-domain small {
+    color: var(--cyan);
+    font-size: 0.74rem;
+  }
+
+  .rm-scores {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+  }
+
+  .rm-scores span {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-subtle);
+    padding: 0.16rem 0.44rem;
+    border-radius: 5px;
+    color: var(--text-secondary);
+  }
+
+  .rigor-icon {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--cyan);
+    background: var(--cyan-soft);
+    padding: 0.24rem 0.58rem;
+    border-radius: 6px;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 960px) {
+    .hero-grid {
+      grid-template-columns: 1fr;
+    }
+    .hero-metrics {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

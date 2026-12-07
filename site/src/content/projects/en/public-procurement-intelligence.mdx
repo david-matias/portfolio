@@ -1,0 +1,57 @@
+---
+lang: en
+slugId: public-procurement-intelligence
+code: "03"
+priorityOrder: 3
+title: Public Procurement Intelligence
+status: planned
+domain: Procurement Analytics, Supply Chain & Data Quality
+summary: Incremental Apache Airflow pipeline ingesting Brazilian government procurement REST APIs to analyze supplier concentration, unit price dispersion, and statistical contract anomalies.
+dataSourceName: Brazilian Open Government Procurement Portal
+dataSourceUrl: https://www.gov.br/compras/pt-br/cidadao/portal-de-dados-abertos/portal-de-dados-abertos
+repoUrl: https://github.com/david-matias/public-procurement-intelligence
+stack:
+  - Apache Airflow
+  - Python (REST APIs)
+  - PostgreSQL
+  - SQL
+  - Data Quality & Testing
+  - Outlier Detection
+  - Power BI
+businessQuestions:
+  - Which suppliers capture the highest contracted spend within each material or service category?
+  - How wide is unit price dispersion across purchasing agencies for equivalent catalog items?
+  - Which agencies exhibit high single-supplier concentration risk?
+  - How do unit prices for recurring supplies evolve over fiscal periods?
+  - Which contracts display statistically atypical unit values requiring closer analytical triage?
+deliverables:
+  - Idempotent, incremental REST API ingestion orchestrated by Airflow with pagination, retry backoff, and watermark tracking.
+  - Entity normalization, deduplication routines, and automated data quality assertions in Python and SQL.
+  - Robust statistical indicators for price dispersion (median, IQR) and supplier concentration (HHI / Top-5 share).
+  - Executive procurement intelligence dashboard in Power BI.
+dashboardKpis:
+  - Total Contracted Spend & Supplier Concentration (CR5 / HHI)
+  - Unit Price Dispersion by Material Catalog Code (CATMAT)
+  - Historical Supply Price Evolution
+  - Statistical Contract Outlier Monitor (IQR Method)
+methodologicalCaveat: Fair price benchmarking requires strict specification equivalence (CATMAT item code, unit of measure, order volume tier, and delivery region). Statistically atypical values (outliers) are quantitative signals that frequently stem from unit-of-measure entry errors or specialized logistics — they never constitute proof of irregularity on their own.
+scores:
+  sql: 5
+  dw: 4
+  etl: 5
+  cloud: 2
+  bi: 4
+  ml: 3
+---
+
+## Domain Context & Industrial Procurement Parallel
+
+Public procurement data mirrors the exact engineering challenges found in enterprise **Industrial Procurement & Supply Chain Analytics**: noisy item catalogs, mismatched units of measure (e.g., box of 50 vs. single unit), regional freight distortions, and supplier concentration risk.
+
+This project emphasizes core **Data Engineering** discipline: building an idempotent, incremental pipeline over the **Compras.gov.br REST API**, orchestrated with **Apache Airflow** and guarded by automated data quality gates before populating the PostgreSQL analytical layer.
+
+## Core Engineering Pillars
+
+1. **Idempotent Incremental Ingestion:** Resilient API pagination with watermark state management so any historical window can be safely re-run without duplicating downstream facts.
+2. **Entity Hygiene & Unit Normalization:** Isolating incompatible packaging units that severely skew naive arithmetic averages.
+3. **Outlier-Resistant Statistics:** Leveraging medians and interquartile ranges (IQR) rather than raw means so data-entry typos in source systems do not corrupt price benchmarks.

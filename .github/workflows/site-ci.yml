@@ -1,0 +1,40 @@
+name: Portfolio Site CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-verify:
+    name: Build Astro Showcase & Hygiene Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Hygiene check (no large binaries > 10MB in Git)
+        run: |
+          LARGE_FILES=$(find . -path ./.git -prune -o -type f -size +10M -print)
+          if [ -n "$LARGE_FILES" ]; then
+            echo "Error: Files larger than 10MB found in repository:"
+            echo "$LARGE_FILES"
+            exit 1
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Install dependencies
+        working-directory: site
+        run: npm ci
+
+      - name: Build static Astro site
+        working-directory: site
+        run: npm run build

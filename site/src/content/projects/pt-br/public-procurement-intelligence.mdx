@@ -1,0 +1,57 @@
+---
+lang: pt-br
+slugId: public-procurement-intelligence
+code: "03"
+priorityOrder: 3
+title: Public Procurement Intelligence
+status: planned
+domain: Compras Públicas, Suprimentos & Qualidade de Dados
+summary: Pipeline incremental orquestrado com Apache Airflow consumindo APIs REST de compras governamentais para análise de concentração de fornecedores, dispersão de preços e contratos atípicos.
+dataSourceName: Portal de Dados Abertos de Compras Públicas
+dataSourceUrl: https://www.gov.br/compras/pt-br/cidadao/portal-de-dados-abertos/portal-de-dados-abertos
+repoUrl: https://github.com/david-matias/public-procurement-intelligence
+stack:
+  - Apache Airflow
+  - Python (APIs REST)
+  - PostgreSQL
+  - SQL
+  - Data Quality & Testes
+  - Detecção de Outliers
+  - Power BI
+businessQuestions:
+  - Quais fornecedores concentram maior volume financeiro contratado por categoria de material/serviço?
+  - Qual a dispersão de preços praticados entre diferentes órgãos para itens de especificação equivalente?
+  - Quais unidades compradoras apresentam maior dependência de poucos fornecedores?
+  - Como evoluem os preços unitários de materiais recorrentes ao longo dos exercícios?
+  - Quais contratos apresentam valores estatisticamente atípicos que merecem triagem técnica?
+deliverables:
+  - Ingestão incremental e idempotente via API REST com controle de paginação, retentativas e marcação de janelas processadas.
+  - Rotinas SQL/Python de normalização cadastral, deduplicação de entidades e testes automatizados de qualidade de dados.
+  - Indicadores estatísticos robustos de dispersão de preços (mediana, IQR, Z-score robusto) e concentração (HHI / CR5).
+  - Dashboard analítico de inteligência de compras no Power BI.
+dashboardKpis:
+  - Volume Contratado & Top Fornecedores (CR5 / HHI)
+  - Dispersão de Preços Unitários por Catálogo (CATMAT)
+  - Evolução Temporal de Preços de Suprimentos
+  - Monitor de Contratos Estatisticamente Atípicos (IQR)
+methodologicalCaveat: A comparação justa de preços exige equivalência estrita de especificação (código CATMAT, unidade de fornecimento, escala de lote e localidade logística de entrega). Valores estatisticamente atípicos (outliers) representam apenas sinais quantitativos para verificação de contexto ou erro de digitação na origem — jamais constituem, isoladamente, evidência de irregularidade.
+scores:
+  sql: 5
+  dw: 4
+  etl: 5
+  cloud: 2
+  bi: 4
+  ml: 3
+---
+
+## Contexto e Paralelo com Suprimentos Industriais
+
+Os problemas técnicos das compras públicas espelham diretamente os desafios de **Procurement Analytics** em grandes operações industriais: cadastros de itens com unidades heterogêneas, variações regionais de frete/lote, concentração de carteira de fornecedores e erros de preenchimento na ponta.
+
+Este projeto foca na disciplina de **Data Engineering**: construir um pipeline resiliente, incremental e idempotente sobre a **API REST do Compras.gov.br**, orquestrado via **Apache Airflow** e protegido por testes automatizados de qualidade antes de alimentar o modelo analítico no PostgreSQL.
+
+## Pilares Técnicos do Projeto
+
+1. **Ingestão Incremental e Idempotência:** Paginação segura de endpoints HTTP com controle de *watermarks* para permitir reprocessamento de datas específicas sem duplicar registros no banco.
+2. **Qualidade de Dados & Normalização:** Tratamento de descrições livres, validação de CNPJ/órgãos e segregação de unidades incompatíveis (ex.: caixa com 50 un. vs. unidade avulsa) que distorcem médias simples.
+3. **Estatística Robusta a Extremos:** Uso de mediana e intervalo interquartil (IQR) no lugar de média/desvio-padrão simples, evitando que um erro grosseiro de digitação na fonte mascare a referência real de preço.

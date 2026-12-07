@@ -1,0 +1,72 @@
+---
+lang: pt-br
+slugId: brazil-trade-intelligence
+code: "01"
+priorityOrder: 1
+title: Brazil Trade Intelligence
+status: in-progress
+domain: Comércio Exterior & Competitividade Industrial
+summary: Plataforma de inteligência comercial e Data Warehouse em PostgreSQL para análise de exportações, importações, saldo comercial do Ceará, concentração de mercados (HHI) e dinâmica de valores unitários.
+dataSourceName: Comex Stat — MDIC (Base Bruta)
+dataSourceUrl: https://www.gov.br/mdic/pt-br/assuntos/comercio-exterior/estatisticas/base-de-dados-bruta
+repoUrl: https://github.com/david-matias/brazil-trade-intelligence
+stack:
+  - PostgreSQL
+  - SQL Avançado
+  - Modelagem Dimensional
+  - Python
+  - Docker Compose
+  - dbt Core
+  - Power BI
+businessQuestions:
+  - Quais setores industriais apresentam maior volume e dinâmica de importações?
+  - Quais produtos e cadeias registram maior crescimento consistente nas exportações?
+  - Como evolui a balança comercial do Ceará mês a mês e no acumulado anual?
+  - Qual o grau de concentração geográfica de destinos (Índice HHI) por produto exportado?
+  - Como variam os valores unitários ponderados (US$ FOB / kg líquido) ao longo do tempo?
+deliverables:
+  - Pipeline reproduzível em Python e Docker para coleta e validação das tabelas brutas e auxiliares do MDIC.
+  - Data Warehouse dimensional (Star Schema) em PostgreSQL com reconciliação auditável entre Staging e Gold.
+  - Catálogo autoral de 30 consultas SQL analíticas (CTEs, Window Functions, HHI, médias móveis e acumulados).
+  - Estudo prático de performance comparando planos EXPLAIN (ANALYZE, BUFFERS) antes e depois de índices e Materialized Views.
+  - Dashboard executivo no Power BI voltado à análise setorial, regional (foco Ceará/Nordeste) e de mercados externos.
+dashboardKpis:
+  - Balança Comercial & Saldo Acumulado (US$ FOB)
+  - Evolução Mensal das Exportações do Ceará (YoY & MM12M)
+  - Concentração de Mercados de Destino (Índice HHI)
+  - Valor Unitário Ponderado por Classificação NCM
+methodologicalCaveat: Valor unitário agregado (US$ FOB dividido por quilograma líquido) não equivale diretamente a preço de mercado, pois sofre efeito de composição (mix de produtos dentro do mesmo código NCM), diferenças de qualidade e compatibilidade de unidades estatísticas. Da mesma forma, mensurar dependência estrutural de importações exige cruzar dados aduaneiros com produção física ou consumo aparente doméstico.
+scores:
+  sql: 5
+  dw: 5
+  etl: 4
+  cloud: 2
+  bi: 5
+  ml: 2
+---
+
+## Contexto e Problema de Negócio
+
+Decisões industriais de suprimentos, precificação internacional e expansão de mercado dependem da leitura estruturada dos fluxos de comércio exterior. Embora o **MDIC (Comex Stat)** disponibilize milhões de registros históricos abertos, os arquivos brutos utilizam códigos numéricos desnormalizados (`CO_NCM`, `CO_PAIS`, `SG_UF_NCM`, `CO_VIA`, `CO_UNID`) que exigem tratamento rigoroso de tipagem, integridade referencial e granularidade antes de qualquer análise confiável.
+
+Este projeto constrói um **Data Warehouse completo em PostgreSQL** — partindo da ingestão automatizada em Python até uma camada analítica dimensional (Star Schema) consumida no **Power BI** — servindo também como laboratório intensivo de **SQL avançado e otimização de performance de banco de dados**.
+
+## Arquitetura da Solução (MVP → Evolução dbt)
+
+O fluxo de dados segue separação clara de responsabilidades por schemas no PostgreSQL conteinerizado:
+
+1. **Camada Bronze (`raw` / `staging`):** Carga fiel dos arquivos CSV oficiais de exportação, importação e tabelas de domínio do MDIC, preservando rastreabilidade de lote, contagem de linhas e validação de encoding/delimitadores.
+2. **Camada Silver (`cleaned`):** Padronização de tipos numéricos e datas, verificação de chaves órfãs nas tabelas auxiliares (NCM, SH, CUCI, Países, UFs, Vias de Transporte) e tratamento explícito de pesos ou quantidades zeradas.
+3. **Camada Gold (`dw` — Star Schema):** Modelagem fato/dimensão desenhada para consultas analíticas rápidas sem *fan-out* e conexão direta com o Power BI.
+
+## Trilha de Engenharia SQL & Tuning de Performance
+
+Diferente de projetos focados apenas no visual final, o coração técnico deste repositório é um catálogo progressivo de **30 consultas de negócio escritas manualmente**, cobrindo 8 níveis de profundidade no PostgreSQL:
+
+| Etapa | Escopo Técnico | Aplicação no Comex Stat |
+| :--- | :--- | :--- |
+| **Níveis 1–3** | Agregações, `CASE WHEN`, CTEs e reconciliação | Fechamento contábil da balança comercial anual e validação de totais entre `staging` e `dw`. |
+| **Níveis 4–5** | `LAG`, `RANK`, `ROW_NUMBER`, médias móveis e `PARTITION BY` | Evolução mensal do Ceará, acumulado no ano (YTD), média móvel de 12 meses e índice HHI de concentração de destinos. |
+| **Níveis 6–8** | Views, `MATERIALIZED VIEW`, Índices e `EXPLAIN ANALYZE` | Diagnóstico real de leitura de blocos (`BUFFERS`), seletividade de filtros temporais/UF e ganho mensurável de latência. |
+
+> **Status Atual do Estudo de Caso:** Repositório em fase inicial de construção do MVP (recorte inicial de 3 anos para prototipagem ágil e posterior expansão histórica). À medida que cada etapa da trilha SQL e do dashboard Power BI for concluída, os benchmarks reais de `EXPLAIN ANALYZE` e o vídeo de navegação serão atualizados nesta página.
